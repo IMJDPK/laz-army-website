@@ -1,6 +1,4 @@
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
-  
   const socialLinks = [
     {
       name: 'Spotify',
@@ -108,18 +106,19 @@ export default function Footer() {
 
         {/* Copyright */}
         <div className='text-center text-neutral-500 text-sm pb-6'>
-          <p>© {currentYear} Laz Army Records. All rights reserved.</p>
+          <p>© 2027 Laz Army Records. All rights reserved.</p>
           <p className='text-xs mt-2'>Made with ❤️ for the culture</p>
           <p className='text-xs mt-3'>
-            <span className='text-neutral-600'>Site crafted by </span>
+            <span className='text-neutral-600'>Copyright © 2007–2027 </span>
             <a 
-              href='https://www.imjd.asia' 
+              href='https://imjdagency.com/'
               target='_blank' 
               rel='noopener noreferrer'
-              className='text-purple-400 hover:text-purple-300 font-medium transition-colors'
+              className='text-red-500 hover:text-red-400 font-[Impact] font-medium transition-colors'
             >
-              IMJD.asia
+              IMJD
             </a>
+            <span className='text-neutral-600'>. All Rights Reserved.</span>
           </p>
         </div>
       </div>
