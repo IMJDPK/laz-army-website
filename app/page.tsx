@@ -12,14 +12,15 @@ import Join from '../components/Join'
 import Contact from '../components/Contact'
 import Footer from '../components/Footer'
 import Gallery from '../components/Gallery'
+import YouTubeShorts from '../components/YouTubeShorts'
 import ErrorBoundary from '../components/ErrorBoundary'
 
 export default function Page() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen overflow-x-hidden bg-black text-white">
       <Header siteTitle="Lazarus • Laz Army Records" />
       
-      <main id="main-content" className="max-w-7xl mx-auto px-6 py-8">
+      <main id="main-content" className="max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
         <Hero />
         
         {/* Music Section - Full Width */}
@@ -62,6 +63,12 @@ export default function Page() {
         <section id="gallery" aria-label="Photo gallery" className="mt-10">
           <ErrorBoundary>
             <Gallery />
+          </ErrorBoundary>
+        </section>
+
+        <section aria-label="YouTube Shorts feed" className="mt-10">
+          <ErrorBoundary>
+            <YouTubeShorts />
           </ErrorBoundary>
         </section>
         

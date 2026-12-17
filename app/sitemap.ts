@@ -1,21 +1,24 @@
 import type { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = (globalThis as any)?.process?.env?.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const base =
+    (globalThis as any)?.process?.env?.NEXT_PUBLIC_SITE_URL ||
+    'https://www.lazarmyrecords.com'
   const baseUrl = base.replace(/\/$/, '')
+  const siteUpdatedAt = new Date('2026-12-18')
   
   return [
     {
       url: `${baseUrl}/`,
       priority: 1,
       changeFrequency: 'weekly',
-      lastModified: new Date(),
+      lastModified: siteUpdatedAt,
     },
     {
       url: `${baseUrl}/blog`,
       priority: 0.8,
       changeFrequency: 'weekly',
-      lastModified: new Date(),
+      lastModified: siteUpdatedAt,
     },
     {
       url: `${baseUrl}/blog/balancing-medicine-music`,

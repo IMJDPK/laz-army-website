@@ -45,7 +45,7 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
           </a>
 
           {/* Desktop Navigation */}
-          <div className='hidden md:flex items-center gap-8'>
+          <div className='hidden lg:flex items-center gap-8'>
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -69,7 +69,7 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className='md:hidden text-white p-2'
+            className='lg:hidden text-white p-2'
             aria-label='Toggle menu'
           >
             {mobileMenuOpen ? (
@@ -86,7 +86,7 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className='md:hidden mt-4 pb-4 border-t border-neutral-800 pt-4 animate-fadeInUp'>
+          <div className='lg:hidden mt-4 pb-4 border-t border-neutral-800 pt-4 animate-fadeInUp'>
             <div className='flex flex-col gap-4'>
               {navLinks.map((link) => (
                 <a

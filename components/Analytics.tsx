@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 
 // Google Analytics tracking ID
 const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-XLSDCP2LE0'
+const CONSENT_KEY = 'laz-army-cookie-consent'
 
 // Page view tracking
 export function pageview(url: string) {
@@ -48,29 +49,96 @@ function AnalyticsTracker() {
 
 // Analytics component to include in layout
 export default function Analytics() {
+  const [consent, setConsent] = useState<'accepted' | 'declined' | null>(null)
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    const savedConsent = window.localStorage.getItem(CONSENT_KEY)
+    if (savedConsent === 'accepted' || savedConsent === 'declined') {
+      setConsent(savedConsent)
+    }
+    setIsReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (consent !== 'accepted' || document.getElementById('google-analytics-script')) {
+      return
+    }
+
+    const analyticsWindow = window as Window & {
+      dataLayer?: unknown[][]
+      gtag?: (...args: unknown[]) => void
+    }
+    analyticsWindow.dataLayer = analyticsWindow.dataLayer || []
+    analyticsWindow.gtag = (...args: unknown[]) => {
+      analyticsWindow.dataLayer?.push(args)
+    }
+    analyticsWindow.gtag('js', new Date())
+    analyticsWindow.gtag('config', GA_TRACKING_ID, {
+      anonymize_ip: true,
+      page_path: window.location.pathname,
+    })
+
+    const script = document.createElement('script')
+    script.id = 'google-analytics-script'
+    script.async = true
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_TRACKING_ID}`
+    document.head.appendChild(script)
+  }, [consent])
+
+  const saveConsent = (value: 'accepted' | 'declined') => {
+    window.localStorage.setItem(CONSENT_KEY, value)
+    setConsent(value)
+  }
+
   return (
     <>
-      {/* Google tag (gtag.js) */}
-      <script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_TRACKING_ID}`}
-      />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_TRACKING_ID}', {
-              page_path: window.location.pathname,
-            });
-          `,
-        }}
-      />
-      {/* Wrapped in Suspense for useSearchParams */}
-      <Suspense fallback={null}>
-        <AnalyticsTracker />
-      </Suspense>
+      {consent === 'accepted' && (
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
+        </Suspense>
+      )}
+
+      {isReady && consent === null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cookie-banner-title"
+          className="fixed inset-x-0 bottom-0 z-[100] border-t border-neutral-700 bg-neutral-950/95 p-4 shadow-2xl backdrop-blur-md sm:p-6"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <h2 id="cookie-banner-title" className="font-bold text-white">
+                Cookies and analytics
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-neutral-300">
+                We use optional analytics cookies to understand site usage and improve the experience.
+                You can accept or decline them.{' '}
+                <a href="/privacy" className="underline hover:text-yellow-300">
+                  Read our privacy policy
+                </a>
+                .
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => saveConsent('declined')}
+                className="rounded-full border border-neutral-600 px-5 py-3 text-sm font-semibold text-white hover:bg-neutral-800"
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                onClick={() => saveConsent('accepted')}
+                className="rounded-full bg-yellow-400 px-5 py-3 text-sm font-bold text-black hover:bg-yellow-300"
+              >
+                Accept analytics
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }
