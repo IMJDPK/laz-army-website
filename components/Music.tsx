@@ -53,7 +53,6 @@ export default function Music() {
   const [isLoadingViews, setIsLoadingViews] = useState(true)
   const [hasError, setHasError] = useState(false)
   const [isInView, setIsInView] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
   const [activeVideoId, setActiveVideoId] = useState('')
   const [isAutoplayReady, setIsAutoplayReady] = useState(false)
   const feedRef = useRef<HTMLDivElement>(null)
@@ -103,24 +102,6 @@ export default function Music() {
     observer.observe(element)
     return () => observer.disconnect()
   }, [videos.length])
-
-  useEffect(() => {
-    if (!isInView || isPaused || videos.length < 2) return
-
-    const timer = window.setInterval(() => {
-      const element = feedRef.current
-      if (!element) return
-
-      const nextPosition = element.scrollLeft + element.clientWidth * 0.72
-      const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 8
-      element.scrollTo({
-        left: atEnd ? 0 : nextPosition,
-        behavior: 'smooth',
-      })
-    }, 3200)
-
-    return () => window.clearInterval(timer)
-  }, [isInView, isPaused, videos.length])
 
   useEffect(() => {
     if (!isInView || videos.length === 0) return
@@ -401,12 +382,6 @@ export default function Music() {
           ref={feedRef}
           onScroll={handleFeedScroll}
           className="flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-4 touch-pan-x"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocusCapture={() => setIsPaused(true)}
-          onBlurCapture={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
           aria-label="Swipe through Lazarus YouTube videos"
         >
           {isLoadingViews && (
