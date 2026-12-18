@@ -1,9 +1,89 @@
+'use client'
+
 import Image from 'next/image'
+import { useEffect, useRef } from 'react'
+
+type DeviceOrientationWithPermission = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<'granted' | 'denied'>
+}
+
+const ENABLE_TILT_EVENT = 'laz-army-enable-tilt'
 
 export default function Hero() {
+  const imageRef = useRef<HTMLDivElement>(null)
+  const baselineRef = useRef<{ beta: number; gamma: number } | null>(null)
+
+  useEffect(() => {
+    const enableFromConsent = () => {
+      void enableTilt()
+    }
+    window.addEventListener(ENABLE_TILT_EVENT, enableFromConsent)
+
+    return () => {
+      window.removeEventListener(ENABLE_TILT_EVENT, enableFromConsent)
+      stopTiltListener()
+    }
+  }, [])
+
+  const updateParallax = (event: DeviceOrientationEvent) => {
+    if (event.beta === null || event.gamma === null || !imageRef.current) return
+
+    if (!baselineRef.current) {
+      baselineRef.current = { beta: event.beta, gamma: event.gamma }
+    }
+
+    const angle = window.screen.orientation?.angle ?? 0
+    let horizontal = event.gamma - baselineRef.current.gamma
+    let vertical = event.beta - baselineRef.current.beta
+
+    if (angle === 90) {
+      const previousHorizontal = horizontal
+      horizontal = vertical
+      vertical = -previousHorizontal
+    } else if (angle === -90 || angle === 270) {
+      const previousHorizontal = horizontal
+      horizontal = -vertical
+      vertical = previousHorizontal
+    }
+
+    const translateX = Math.max(-18, Math.min(18, horizontal * 0.45))
+    const translateY = Math.max(-14, Math.min(14, vertical * 0.35))
+    imageRef.current.style.transform =
+      `translate3d(${translateX}px, ${translateY}px, 0) scale(1.12)`
+  }
+
+  const startTiltListener = () => {
+    baselineRef.current = null
+    window.addEventListener('deviceorientation', updateParallax, true)
+  }
+
+  const stopTiltListener = () => {
+    window.removeEventListener('deviceorientation', updateParallax, true)
+  }
+
+  const enableTilt = async () => {
+    const orientationEvent = window.DeviceOrientationEvent as
+      | DeviceOrientationWithPermission
+      | undefined
+
+    if (!orientationEvent?.requestPermission) {
+      startTiltListener()
+      return
+    }
+
+    const permission = await orientationEvent.requestPermission()
+    if (permission === 'granted') {
+      startTiltListener()
+    }
+  }
+
   return (
     <section className='overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl shadow-black/50 xl:relative xl:min-h-[620px]'>
-      <div className='relative h-[300px] sm:h-[420px] md:h-[500px] xl:absolute xl:inset-0 xl:h-auto'>
+      <div
+        ref={imageRef}
+        className='relative h-[300px] sm:h-[420px] md:h-[500px] xl:absolute xl:inset-0 xl:h-auto'
+        style={{ transform: 'scale(1.12)' }}
+      >
         <Image
           src='/assets/New Banner1.JPG'
           alt='Lazarus - Hip Hop Artist and Physician'

@@ -5,7 +5,8 @@ import { usePathname, useSearchParams } from 'next/navigation'
 
 // Google Analytics tracking ID
 const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-XLSDCP2LE0'
-const CONSENT_KEY = 'laz-army-cookie-consent'
+const CONSENT_KEY = 'laz-army-cookie-consent-v2'
+const ENABLE_TILT_EVENT = 'laz-army-enable-tilt'
 
 // Page view tracking
 export function pageview(url: string) {
@@ -89,6 +90,10 @@ export default function Analytics() {
   const saveConsent = (value: 'accepted' | 'declined') => {
     window.localStorage.setItem(CONSENT_KEY, value)
     setConsent(value)
+
+    if (value === 'accepted') {
+      window.dispatchEvent(new Event(ENABLE_TILT_EVENT))
+    }
   }
 
   return (
@@ -113,7 +118,8 @@ export default function Analytics() {
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-neutral-300">
                 We use optional analytics cookies to understand site usage and improve the experience.
-                You can accept or decline them.{' '}
+                On supported phones, accepting also enables a subtle device-tilt parallax effect.
+                You can accept or decline.{' '}
                 <a href="/privacy" className="underline hover:text-yellow-300">
                   Read our privacy policy
                 </a>
@@ -133,7 +139,7 @@ export default function Analytics() {
                 onClick={() => saveConsent('accepted')}
                 className="rounded-full bg-yellow-400 px-5 py-3 text-sm font-bold text-black hover:bg-yellow-300"
               >
-                Accept analytics
+                Accept analytics & tilt
               </button>
             </div>
           </div>
