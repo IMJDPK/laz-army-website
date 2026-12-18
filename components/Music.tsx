@@ -444,8 +444,8 @@ export default function Music() {
                 <h4 className="text-white font-semibold line-clamp-2 min-h-[3rem]">
                   {video.title}
                 </h4>
-                <div className="mt-3 flex items-center justify-between gap-3 text-xs text-neutral-500">
-                  <span>
+                <div className="mt-3 grid grid-cols-[1fr_auto_auto] items-baseline gap-3 text-xs text-neutral-500">
+                  <span className="whitespace-nowrap">
                     {video.publishedAt
                       ? new Date(video.publishedAt).toLocaleDateString(undefined, {
                           timeZone: 'UTC',
@@ -453,13 +453,13 @@ export default function Music() {
                       : 'Official Lazarus video'}
                   </span>
                   {videoViews[video.videoId] > 0 && (
-                    <span><AnimatedCounter value={videoViews[video.videoId]} /> views</span>
+                    <span className="whitespace-nowrap"><AnimatedCounter value={videoViews[video.videoId]} /> views</span>
                   )}
                   <a
                     href={`https://www.youtube.com/watch?v=${video.videoId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-red-400 hover:text-red-300"
+                    className="whitespace-nowrap font-semibold text-red-400 hover:text-red-300"
                   >
                     Open on YouTube
                   </a>
