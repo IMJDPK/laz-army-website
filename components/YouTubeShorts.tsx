@@ -14,6 +14,8 @@ export default function YouTubeShorts() {
   const [shorts, setShorts] = useState<Short[]>([])
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isAutoplayReady, setIsAutoplayReady] = useState(false)
 
   useEffect(() => {
     const loadShorts = async () => {
@@ -37,6 +39,16 @@ export default function YouTubeShorts() {
 
     loadShorts()
   }, [])
+
+  useEffect(() => {
+    if (shorts.length === 0) return
+
+    const timer = window.setTimeout(() => {
+      setIsAutoplayReady(true)
+    }, 5000)
+
+    return () => window.clearTimeout(timer)
+  }, [shorts.length])
 
   return (
     <section id="shorts" className="py-16 px-6 scroll-mt-24">
@@ -81,29 +93,63 @@ export default function YouTubeShorts() {
 
         {!isLoading && shorts.length > 0 && (
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-4 touch-pan-x">
-            {shorts.map((short) => (
-              <a
+            {shorts.map((short, index) => (
+              <article
                 key={short.id}
-                href={`https://www.youtube.com/shorts/${short.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="group relative min-w-[240px] sm:min-w-[280px] aspect-[9/16] snap-start overflow-hidden rounded-2xl bg-neutral-900"
-                aria-label={`Watch ${short.title} on YouTube`}
               >
-                <img
-                  src={short.thumbnail}
-                  alt={short.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5">
+                {isAutoplayReady && activeIndex === index ? (
+                  <iframe
+                    key={short.id}
+                    src={`https://www.youtube.com/embed/${short.id}?autoplay=1&mute=1&controls=1&playsinline=1&rel=0&loop=1&playlist=${short.id}`}
+                    title={short.title}
+                    className="h-full w-full"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveIndex(index)
+                      setIsAutoplayReady(true)
+                    }}
+                    className="h-full w-full"
+                    aria-label={`Play ${short.title} muted`}
+                  >
+                    <img
+                      src={short.thumbnail}
+                      alt={short.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-xl transition-transform group-hover:scale-110">
+                        <svg className="ml-1 h-8 w-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </span>
+                  </button>
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
                   <p className="font-semibold text-white line-clamp-3">{short.title}</p>
-                  <p className="mt-2 text-xs text-neutral-300">
-                    {short.views > 0 ? `${short.views.toLocaleString()} views` : 'YouTube Short'}
-                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-3 text-xs text-neutral-300">
+                    <span>
+                      {short.views > 0 ? `${short.views.toLocaleString()} views` : 'YouTube Short'}
+                    </span>
+                    <a
+                      href={`https://www.youtube.com/shorts/${short.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pointer-events-auto font-semibold text-red-300 hover:text-white"
+                    >
+                      Open on YouTube
+                    </a>
+                  </div>
                 </div>
-              </a>
+              </article>
             ))}
           </div>
         )}
