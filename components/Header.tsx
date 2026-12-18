@@ -36,9 +36,9 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
       </a>
       
       <nav className='max-w-7xl mx-auto px-6 py-4' aria-label='Main navigation'>
-        <div className='flex items-center justify-between'>
+        <div className='relative flex items-center justify-center'>
           {/* Logo */}
-          <a href='/' className='group'>
+          <a href='/' className='group text-center'>
             <h1 className='text-xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent'>
               {siteTitle}
             </h1>
@@ -69,7 +69,7 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className='lg:hidden text-white p-2'
+            className='lg:hidden absolute right-0 text-white p-2'
             aria-label='Toggle menu'
           >
             {mobileMenuOpen ? (
