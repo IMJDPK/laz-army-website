@@ -25,9 +25,6 @@ export default function Merch() {
     { id: 2, title: 'Laz Army Tee - Limited Edition', price: 75, img: '/assets/Tshirt-Limited-100-pieces.png', limited: 100 },
     { id: 3, title: 'Laz Army Tee', price: 60, img: '/assets/Tshirt.png' },
     { id: 4, title: 'Laz Army Cap', price: 80, img: '/assets/cap.png' },
-    { id: 5, title: 'Laz Army Perfume - Signature', price: 60, img: '/assets/Perfumes1.png' },
-    { id: 6, title: 'Laz Army Perfume - Noir', price: 60, img: '/assets/Perfumes2.png' },
-    { id: 7, title: 'Laz Army Perfume - Elite', price: 60, img: '/assets/Perfumes3.png' },
   ]
 
   const handleOrderClick = (itemTitle: string) => {
@@ -43,7 +40,7 @@ export default function Merch() {
         <p className='text-neutral-400'>Rep the movement. Wear the culture.</p>
       </div>
 
-      <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+      <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6'>
         {items.map((it) => {
           const text = `I want to order ${it.title}`
           const waHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
@@ -59,7 +56,7 @@ export default function Merch() {
                   alt={`${it.title} product image - Laz Army official gear`}
                   fill
                   className='object-contain group-hover:scale-110 transition-transform duration-500'
-                  sizes='(max-width: 768px) 100vw, 33vw'
+                  sizes='(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 25vw'
                 />
                 {it.limited && (
                   <div className='absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg z-10'>
