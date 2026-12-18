@@ -54,6 +54,8 @@ export default function Music() {
   const [hasError, setHasError] = useState(false)
   const [isInView, setIsInView] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
+  const [activeVideoId, setActiveVideoId] = useState('')
+  const [isAutoplayReady, setIsAutoplayReady] = useState(false)
   const feedRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -119,6 +121,50 @@ export default function Music() {
 
     return () => window.clearInterval(timer)
   }, [isInView, isPaused, videos.length])
+
+  useEffect(() => {
+    if (!isInView || videos.length === 0) return
+
+    const timer = window.setTimeout(() => {
+      setActiveVideoId(videos[0].videoId)
+      setIsAutoplayReady(true)
+    }, 5000)
+
+    return () => window.clearTimeout(timer)
+  }, [isInView, videos])
+
+  useEffect(() => {
+    if (!isInView) {
+      setActiveVideoId('')
+      setIsAutoplayReady(false)
+    }
+  }, [isInView])
+
+  const handleFeedScroll = () => {
+    const container = feedRef.current
+    if (!container) return
+
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-video-card]')
+    )
+    const containerCenter = container.scrollLeft + container.clientWidth / 2
+    let nearestVideoId = ''
+    let nearestDistance = Number.POSITIVE_INFINITY
+
+    cards.forEach((card) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2
+      const distance = Math.abs(cardCenter - containerCenter)
+      if (distance < nearestDistance) {
+        nearestVideoId = card.dataset.videoId || ''
+        nearestDistance = distance
+      }
+    })
+
+    if (nearestVideoId) {
+      setActiveVideoId(nearestVideoId)
+      setIsAutoplayReady(true)
+    }
+  }
 
   // JHOOTE KA JANAZA (THE LIAR'S FUNERAL) – Latest Release
   const featuredRelease = {
@@ -353,6 +399,7 @@ export default function Music() {
 
         <div
           ref={feedRef}
+          onScroll={handleFeedScroll}
           className="flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-4 touch-pan-x"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
@@ -377,30 +424,47 @@ export default function Music() {
           {!isLoadingViews && !hasError && videos.map((video) => (
             <article
               key={video.videoId}
+              data-video-card
+              data-video-id={video.videoId}
               className="group min-w-[82vw] sm:min-w-[360px] md:min-w-[420px] snap-start overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"
             >
-              <a
-                href={`https://www.youtube.com/watch?v=${video.videoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative block aspect-video overflow-hidden"
-                aria-label={`Watch ${video.title} on YouTube`}
-              >
-                <img
-                  src={video.thumbnail}
-                  alt={`Lazarus - ${video.title}`}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-xl transition-transform group-hover:scale-110">
-                    <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                </div>
-              </a>
+              <div className="relative aspect-video overflow-hidden">
+                {isAutoplayReady && activeVideoId === video.videoId ? (
+                  <iframe
+                    key={video.videoId}
+                    src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&controls=1&playsinline=1&rel=0`}
+                    title={video.title}
+                    className="h-full w-full"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveVideoId(video.videoId)
+                      setIsAutoplayReady(true)
+                    }}
+                    className="h-full w-full"
+                    aria-label={`Play ${video.title} muted`}
+                  >
+                    <img
+                      src={video.thumbnail}
+                      alt={`Lazarus - ${video.title}`}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <span className="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors" />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-xl transition-transform group-hover:scale-110">
+                        <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </span>
+                  </button>
+                )}
+              </div>
               <div className="p-5">
                 <h4 className="text-white font-semibold line-clamp-2 min-h-[3rem]">
                   {video.title}
@@ -416,6 +480,14 @@ export default function Music() {
                   {videoViews[video.videoId] > 0 && (
                     <span><AnimatedCounter value={videoViews[video.videoId]} /> views</span>
                   )}
+                  <a
+                    href={`https://www.youtube.com/watch?v=${video.videoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-red-400 hover:text-red-300"
+                  >
+                    Open on YouTube
+                  </a>
                 </div>
               </div>
             </article>
