@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface Short {
   id: string
@@ -16,6 +16,7 @@ export default function YouTubeShorts() {
   const [isLoading, setIsLoading] = useState(true)
   const [activeIndex, setActiveIndex] = useState(0)
   const [isAutoplayReady, setIsAutoplayReady] = useState(false)
+  const feedRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const loadShorts = async () => {
@@ -49,6 +50,29 @@ export default function YouTubeShorts() {
 
     return () => window.clearTimeout(timer)
   }, [shorts.length])
+
+  const handleFeedScroll = () => {
+    const container = feedRef.current
+    if (!container) return
+
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-short-card]')
+    )
+    const containerCenter = container.scrollLeft + container.clientWidth / 2
+    let nearestIndex = 0
+    let nearestDistance = Number.POSITIVE_INFINITY
+
+    cards.forEach((card, index) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2
+      const distance = Math.abs(cardCenter - containerCenter)
+      if (distance < nearestDistance) {
+        nearestIndex = index
+        nearestDistance = distance
+      }
+    })
+
+    setActiveIndex(nearestIndex)
+  }
 
   return (
     <section id="shorts" className="py-16 px-6 scroll-mt-24">
@@ -92,10 +116,15 @@ export default function YouTubeShorts() {
         )}
 
         {!isLoading && shorts.length > 0 && (
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-4 touch-pan-x">
+          <div
+            ref={feedRef}
+            onScroll={handleFeedScroll}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-4 touch-pan-x"
+          >
             {shorts.map((short, index) => (
               <article
                 key={short.id}
+                data-short-card
                 className="group relative min-w-[240px] sm:min-w-[280px] aspect-[9/16] snap-start overflow-hidden rounded-2xl bg-neutral-900"
               >
                 {isAutoplayReady && activeIndex === index ? (
