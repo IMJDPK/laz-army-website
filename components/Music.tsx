@@ -147,45 +147,24 @@ export default function Music() {
     }
   }
 
-  // JHOOTE KA JANAZA (THE LIAR'S FUNERAL) – Latest Release
+  // Gorillaz Uncaged – Latest Release
   const featuredRelease = {
-    artwork: "/assets/JHOOTE KA JANAZA (THE LIAR'S FUNERAL).jpeg",
-    videoId: 'BGw1taS5tq0',
-    title: "JHOOTE KA JANAZA (THE LIAR'S FUNERAL)",
-    artists: 'Lazarus',
-    description: "Lazarus returns on the mic to orchestrate a liar's funeral, with proof.",
+    artwork: '/assets/Lazarus & Frankie Pulitzer - “Gorillaz Uncaged” (Prod by 9th Prince) - OFFICIAL ANIMATED MUSIC VIDEO .jpeg',
+    videoId: 'vexcVJfD_3k',
+    title: 'Gorillaz Uncaged',
+    artists: 'Lazarus & Frankie Pulitzer',
     credits: [
-      { label: 'Written & Performed by', value: 'Lazarus' },
-      { label: 'Music Produced by', value: 'Kaky Thou$and' },
+      { label: 'Written & Performed by', value: 'Lazarus & Frankie Pulitzer' },
+      { label: 'Music Produced by', value: '9th Prince' },
       { label: 'Music Engineered by', value: 'Hugo Castillo' },
-      { label: 'Music Mastered by', value: 'Andray Higgins' },
-      { label: 'Edited & Directed by', value: 'Matt Alonzo' },
+      { label: 'Music Mixed by', value: 'Jake Bass' },
+      { label: 'Music Mastered by', value: 'Eric Morgeson' },
+      { label: 'Artwork by', value: 'L’Amour Supreme' },
+      { label: 'Video by', value: 'Joy B' },
       { label: 'Executive Producer', value: 'Lazarus' },
     ],
-    youtubeLink: 'https://youtu.be/BGw1taS5tq0?si=3pqkJzhAdFZ81zC-'
+    youtubeLink: 'https://www.youtube.com/watch?v=vexcVJfD_3k'
   }
-
-  // Deathblow – Lazarus & Swifty McVay
-  const trackArtwork = '/assets/Deathblow.png'
-  const trackTitle = 'Deathblow'
-  const trackArtists = 'Lazarus & Swifty McVay (D12)'
-  const trackDescription = "Lazarus and Swifty McVay of D12 show why you don't mess with DETROIT!"
-  const trackCredits = {
-    written: 'Lazarus & Swifty McVay',
-    produced: 'Stan Da Man',
-    engineered: 'Hugo Castillo',
-    mixed: 'Jake Bass',
-    mastered: 'Andray Higgins',
-    video: 'Matt Alonzo',
-    executive: 'Lazarus'
-  }
-  const platformLinks: { name: string; url: string; style: string }[] = [
-    {
-      name: 'YouTube',
-      url: 'https://youtu.be/JADGm6fdotQ',
-      style: 'bg-red-600 hover:bg-red-700'
-    }
-  ]
 
   return (
     <section id="music" className="py-12 sm:py-16 px-4 sm:px-6 bg-black">
@@ -257,7 +236,16 @@ export default function Music() {
                 Newest Release: {featuredRelease.title}
               </h4>
               <p className="text-gray-300 mb-4 max-w-prose">
-                {featuredRelease.description}
+                Lazarus and Frankie Pulitzer (
+                <a
+                  href="https://www.tomhardyofficial.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-yellow-300 hover:text-yellow-200 underline underline-offset-2"
+                >
+                  Tom Hardy Alternate Ego
+                </a>
+                ) escape from the elite corporation’s underground prison on a mission to spread real Hip Hop to the masses, by any means necessary.
               </p>
               <div className="mb-6 text-sm text-gray-400 space-y-1">
                 {featuredRelease.credits.map((credit) => (
@@ -291,88 +279,6 @@ export default function Music() {
             <div className="mt-8 text-xs text-gray-500">
               <p>
                 Official release page and video are live now. Additional platform availability may vary by region and release timing.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Deathblow Featured Track Section */}
-        <div className="mb-20 grid lg:grid-cols-3 gap-8 items-stretch">
-          <div className="lg:col-span-1 flex flex-col">
-            <div className="relative overflow-hidden rounded-xl border border-yellow-500/30 shadow-lg shadow-yellow-500/10">
-              <img
-                src={trackArtwork}
-                alt={`${trackTitle} cover art`}
-                className="w-full aspect-square object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-4">
-                <h3 className="text-xl font-bold text-white mb-1">{trackTitle}</h3>
-                <p className="text-sm text-yellow-300 tracking-wide">{trackArtists}</p>
-                <p className="text-xs text-gray-400 mt-2">© 2026 Laz Army Records</p>
-                {/* Animated View Counter */}
-                {!isLoadingViews && videoViews['JADGm6fdotQ'] && (
-                  <div className="mt-3 flex items-center gap-2 text-gray-300">
-                    <svg className="w-4 h-4 text-red-500 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                      <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                    </svg>
-                    <span className="text-xs font-semibold">
-                      <AnimatedCounter value={videoViews['JADGm6fdotQ']} suffix="+ views & counting" />
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="lg:col-span-2 flex flex-col justify-between">
-            <div>
-              <h4 className="text-2xl font-bold mb-4 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent">
-                Deathblow
-              </h4>
-              <p className="text-gray-300 mb-4 max-w-prose">
-                {trackDescription}
-              </p>
-              <div className="mb-6 text-sm text-gray-400 space-y-1">
-                <p><span className="text-gray-500">Written & Performed by:</span> {trackCredits.written}</p>
-                <p><span className="text-gray-500">Produced by:</span> {trackCredits.produced}</p>
-                <p><span className="text-gray-500">Engineered by:</span> {trackCredits.engineered}</p>
-                <p><span className="text-gray-500">Mixed by:</span> {trackCredits.mixed}</p>
-                <p><span className="text-gray-500">Mastered by:</span> {trackCredits.mastered}</p>
-                <p><span className="text-gray-500">Video by:</span> {trackCredits.video}</p>
-                <p><span className="text-gray-500">Executive Producer:</span> {trackCredits.executive}</p>
-              </div>
-              <p className="text-gray-400 mb-6 text-sm">
-                Stream now on all major platforms:
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {platformLinks.map(pl => (
-                  <a
-                    key={pl.name}
-                    href={pl.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group inline-flex items-center gap-2 ${pl.style} text-white px-5 py-3 rounded-full font-semibold text-sm shadow hover:shadow-lg transition-all`}
-                    aria-label={`Listen on ${pl.name}`}
-                  >
-                    <span>{pl.name}</span>
-                    <svg
-                      className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 5l7 7-7 7M5 12h15" />
-                    </svg>
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="mt-8 text-xs text-gray-500">
-              <p>
-                Available on Apple Music, Spotify, YouTube, and YouTube Music. Some platforms may require account login or regional availability.
               </p>
             </div>
           </div>
